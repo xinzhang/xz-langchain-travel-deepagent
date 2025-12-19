@@ -11,7 +11,7 @@ import anyio
 from langchain_core.tools import Tool, StructuredTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from config import AMAP_MCP_URL, Config
+from config import AMAP_MCP_URL, ENABLE_AMAP_TOOLS, Config
 
 logger = logging.getLogger(__name__)
 
@@ -170,9 +170,21 @@ def init_mcp_client() -> MultiServerMCPClient:
 
 
 def load_tools() -> List:
-    """拉取 MCP 工具并进行同步包装 & 预热"""
+    """拉取 MCP 工具并进行同步包装 & 预热（如果启用）"""
     global _GLOBAL_TOOLS, _TOOL_NAME_SET
 
+    # 检查是否启用 Amap 工具
+    if not ENABLE_AMAP_TOOLS:
+        logger.info("[初始化] Amap MCP 工具已禁用 (ENABLE_AMAP_TOOLS=false)")
+        _GLOBAL_TOOLS = []
+        _TOOL_NAME_SET = None
+        print("=" * 60)
+        print("注意: Amap MCP 工具已禁用")
+        print("如需启用，请设置 ENABLE_AMAP_TOOLS=true")
+        print("=" * 60)
+        return []
+
+    # 加载 MCP 工具
     client = init_mcp_client()
     raw_tools = asyncio.run(client.get_tools())
 

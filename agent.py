@@ -3,9 +3,9 @@
 import logging
 
 from langchain.agents import create_agent
-from langchain_community.chat_models.tongyi import ChatTongyi
+from langchain_openai import ChatOpenAI
 
-from config import DASHSCOPE_API_KEY, Config
+from config import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL, Config
 from tools import load_tools, get_global_tools
 from middleware import (
     pin_cities_and_adcodes,
@@ -25,31 +25,27 @@ logger = logging.getLogger(__name__)
 def create_travel_agent():
     """创建并返回旅行规划 Agent 实例"""
 
-    if not DASHSCOPE_API_KEY:
-        raise RuntimeError("DASHSCOPE_API_KEY 未配置，请检查 .env 或环境变量")
+    if not OPENAI_API_KEY:
+        raise RuntimeError("OPENAI_API_KEY 未配置，请检查 .env 或环境变量")
 
     # 1) 加载工具（MCP -> LangChain Tools）
     tools = load_tools()
 
-    # 2) 配置 Qwen 模型（支持“深度思考”+ 流式输出）
-    qwen = ChatTongyi(
-        dashscope_api_key=DASHSCOPE_API_KEY,
-        model="qwen-turbo-latest",
+    # 2) 配置 OpenAI 模型（支持流式输出 + 函数调用）
+    llm = ChatOpenAI(
+        api_key=OPENAI_API_KEY,
+        base_url=OPENAI_BASE_URL,
+        model=OPENAI_MODEL,
         streaming=True,
-        model_kwargs={
-            "enable_thinking": Config.ENABLE_THINKING,
-            "incremental_output": Config.INCREMENTAL_OUTPUT,
-            "temperature": 0.7,
-            "top_p": 0.8,
-            "max_output_tokens": Config.MAX_OUTPUT_TOKENS,
-        },
+        temperature=0.7,
+        max_tokens=Config.MAX_OUTPUT_TOKENS,
     )
 
-    qwen = qwen.bind_tools(tools)
+    llm = llm.bind_tools(tools)
 
     # 3) 挂载中间件
     agent = create_agent(
-        model=qwen,
+        model=llm,
         tools=tools,
         middleware=[
             # before_model

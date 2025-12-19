@@ -460,14 +460,10 @@ def cost_guard(
     except Exception:
         pass
 
-    guarded = req.override(
-        model_settings={
-            "max_output_tokens": Config.MAX_OUTPUT_TOKENS,
-            "incremental_output": Config.INCREMENTAL_OUTPUT,
-            "enable_thinking": Config.ENABLE_THINKING,
-        }
-    )
-    return handler(guarded)
+    # Note: OpenAI doesn't support incremental_output or enable_thinking
+    # max_tokens is set in the model initialization, not here
+    # Just ensure system message is first
+    return handler(req)
 
 
 # === after_model 中间件 ===

@@ -1,6 +1,6 @@
-# Travel Agent Demo (LangChain 1.0 + MCP + Qwen)
+# Travel Agent Demo (LangChain 1.0 + MCP + OpenAI)
 
-一个基于 **LangChain 1.0**、**阿里通义 Qwen** 和 **MCP(amap-maps)** 的旅游规划 Agent Demo，支持：
+一个基于 **LangChain 1.0**、**OpenAI** 和 **MCP(amap-maps)** 的旅游规划 Agent Demo，支持：
 
 - 并行调用高德地图相关工具（搜索 POI、路线规划、天气查询）
 - 中间件级别的城市约束、工具预算控制、输出城市安全检查
@@ -28,25 +28,53 @@ cd travel-agent
 pip install -r requirements.txt
 ```
 
-## 环境配置（Qwen Key 与高德 MCP）
+## 环境配置（OpenAI Key 与高德 MCP）
 
-本项目通过以下两个环境变量进行配置（可参考仓库中的 `.env.example`）：
+本项目通过以下环境变量进行配置（可参考仓库中的 `.env.example`）：
 
-- `DASHSCOPE_API_KEY`：  
-  - 用于访问 **通义千问 Qwen 模型**（通过 DashScope 平台）  
-  - 获取方式：登录阿里云通义千问 / DashScope 控制台，创建 API Key，将值填入 `.env` 中的 `DASHSCOPE_API_KEY`
-  - 推荐模型：`qwen-turbo-latest`（默认）、或按需改为 `qwen-plus`
+- `OPENAI_API_KEY`：
+  - 用于访问 **OpenAI API**（GPT-4o, GPT-4, GPT-3.5等模型）
+  - 获取方式：登录 OpenAI 平台（https://platform.openai.com/api-keys），创建 API Key
+  - 推荐模型：`gpt-4o`（默认）、或按需改为 `gpt-4-turbo`, `gpt-3.5-turbo`
 
-- `AMAP_MCP_URL`：  
-  - 用于连接 **高德地图 MCP Server（amap-maps）** 的 SSE 服务地址  
-  - 获取方式（示例流程）：  
-    1. 打开 ModelScope（魔搭社区），进入 **MCP 广场**  
+- `OPENAI_BASE_URL`（可选）：
+  - 默认值：`https://api.openai.com/v1`
+  - 如使用 Azure OpenAI 或其他兼容服务，可修改此URL
+
+- `OPENAI_MODEL`（可选）：
+  - 默认值：`gpt-4o`
+  - 可选值：`gpt-4-turbo`, `gpt-4`, `gpt-3.5-turbo` 等
+
+### 可选：高德地图工具配置
+
+**如果不需要地图功能，可以跳过此部分。** 在 `.env` 中设置 `ENABLE_AMAP_TOOLS=false` 即可。
+
+- `ENABLE_AMAP_TOOLS`：
+  - 默认值：`false`（禁用）
+  - 设置为 `true` 启用高德地图工具（需要 Amap MCP 配置）
+
+- `AMAP_MCP_URL`（仅当 `ENABLE_AMAP_TOOLS=true` 时需要）：
+  - 用于连接 **高德地图 MCP Server（amap-maps）** 的 SSE 服务地址
+  - 获取方式（示例流程）：
+    1. 打开 ModelScope（魔搭社区），进入 **MCP 广场**
     2. 搜索「高德」或「amap」相关 MCP，按照页面说明填写对应的高德api，获取url
 
       ![高德 MCP 配置示意图](src/amap-mcp-config.png)
-      
-    3. 在文档中找到提供的 **SSE 访问地址**（通常是以 `http://.../sse` 或 `https://.../sse` 结尾的 URL）  
+
+    3. 在文档中找到提供的 **SSE 访问地址**（通常是以 `http://.../sse` 或 `https://.../sse` 结尾的 URL）
     4. 将该地址填入 `.env` 中的 `AMAP_MCP_URL`
+
+### 快速开始（不使用地图工具）
+
+如果您只想测试基本的对话功能而不需要地图工具，只需配置：
+
+```bash
+# .env
+OPENAI_API_KEY=sk-your-actual-key-here
+ENABLE_AMAP_TOOLS=false
+```
+
+这样应用将作为纯对话助手运行，不需要配置 Amap MCP。
 
 配置完成后，确保本地 `.env` 文件与上述环境变量一致，再运行：
 

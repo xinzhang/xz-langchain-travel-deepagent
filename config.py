@@ -30,5 +30,10 @@ class Config:
 
 
 # 环境变量（对外暴露，方便其它模块直接使用）
-DASHSCOPE_API_KEY: str | None = os.getenv("DASHSCOPE_API_KEY")
+OPENAI_API_KEY: str | None = os.getenv("OPENAI_API_KEY")
+OPENAI_BASE_URL: str | None = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-4o")
+
+# Amap MCP 配置（可选）
+ENABLE_AMAP_TOOLS: bool = os.getenv("ENABLE_AMAP_TOOLS", "false").lower() in ("true", "1", "yes")
 AMAP_MCP_URL: str | None = os.getenv("AMAP_MCP_URL")
